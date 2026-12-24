@@ -25,6 +25,13 @@ def prepare_prices(data, price_col="Close", span=20):
                 "Dates must be ascending with at most one observation per calendar day"
             )
         out["Date"] = dates
+    ohlc = {"Open", "High", "Low", "Close"}
+    checked = {price_col}
+    if ohlc.issubset(out.columns):
+        checked.update(ohlc)
+    for name in checked:
+        if any(isinstance(value, (bool, np.bool_)) for value in out[name]):
+            raise ValueError(f"Boolean values are invalid in {name}")
     price = pd.to_numeric(out[price_col], errors="raise").to_numpy(dtype=float)
     if not np.isfinite(price).all() or (price <= 0).any():
         raise ValueError("Prices must be finite and positive")
@@ -42,7 +49,7 @@ def prepare_prices(data, price_col="Close", span=20):
     ).std(bias=False) * np.sqrt(252)
     out["trend"] = out[price_col].ewm(span=span * 3, adjust=False).mean()
     out["residual"] = out[price_col] - out["trend"]
-    if all(c in out for c in ["Open", "High", "Low", "Close"]):
+    if ohlc.issubset(out.columns):
         vals = out[["Open", "High", "Low", "Close"]].apply(
             pd.to_numeric, errors="raise"
         )

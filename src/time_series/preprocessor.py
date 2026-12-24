@@ -12,8 +12,10 @@ def prepare_prices(data, price_col="Close", span=20):
     if not isinstance(span, int) or span < 2:
         raise ValueError("Span must be at least 2")
     out = data.copy()
-    if "Symbol" in out and out["Symbol"].nunique(dropna=False) != 1:
-        raise ValueError("One instrument per analysis is required")
+    if "Symbol" in out:
+        symbols = out["Symbol"]
+        if symbols.isna().any() or symbols.nunique() != 1 or not str(symbols.iloc[0]).strip():
+            raise ValueError("One nonempty instrument per analysis is required")
     if "Date" in out:
         dates = pd.to_datetime(out["Date"], errors="raise")
         if (

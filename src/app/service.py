@@ -2,6 +2,7 @@
 
 import hashlib
 import numpy as np
+from src.data_sources import verified_manifest
 from src.time_series.evaluation import evaluate_forecast
 from src.risk.backtest import backtest_risk
 
@@ -96,8 +97,9 @@ def analyze_prices(df, price_col="Close", **options):
             str(frame.Date.iloc[start])[:10],
             str(frame.Date.iloc[-1])[:10],
         ]
-    if "source_manifest" in frame.attrs:
-        out["source_manifest"] = frame.attrs["source_manifest"]
+    manifest = verified_manifest(frame, price_col)
+    if manifest is not None:
+        out["source_manifest"] = manifest
         out["assumptions"]["provenance"] = (
             "Attributed H.10 reference-rate snapshot; checksum verified; not an executable quote"
         )
